@@ -1,6 +1,6 @@
 # Status: resume here
 
-Last handoff: 2026-12-07
+Last handoff: 2026-12-12
 
 Version **2.0.1** is a packaging-only fix on top of
 [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0)
@@ -63,6 +63,13 @@ None.
 
 ## Done but unverified
 
+- **2026-12-12, repo rename (unverified by bats):** the GitHub repo is now `OZO-Rdiff-Backup`
+  (was `ozo-rdiff-backup`); the spec `URL:` field, script header links and
+  agents-documentation now use the new name. Package, script, command and
+  log-tag names are unchanged. Checked in WSL AlmaLinux-10: `bash -n` and
+  ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
+  bats unit suite was not run (the lab VM was being reinstalled): run it on
+  `ozo-lab-alma10` before the next release.
 - `ozo-rpmbuild.sh` with signing on the real build hosts.
 - An EL9 build host with rpmlint 1.x under a default ACL (only EL10 with
   rpmlint 2.8.0 was tested; the container checks catch the bug either way).
