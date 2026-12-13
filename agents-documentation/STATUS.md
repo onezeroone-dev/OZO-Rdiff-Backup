@@ -3,7 +3,7 @@
 Last handoff: 2026-12-07
 
 Version **2.0.1** is a packaging-only fix on top of
-[v2.0.0](https://github.com/onezeroone-dev/ozo-rdiff-backup/releases/tag/v2.0.0)
+[v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0)
 (released 2026-12-07; history of the 2.0.0 cycle in [LOG.md](LOG.md) and
 DECISIONS D2-D8). The script's behaviour and configuration are unchanged.
 
@@ -36,7 +36,7 @@ None.
 ## Next steps
 
 1. **Done 2026-12-07:** 2.0.1 released
-   ([v2.0.1](https://github.com/onezeroone-dev/ozo-rdiff-backup/releases/tag/v2.0.1), PR #5); the human built the RPMs on
+   ([v2.0.1](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.1), PR #5); the human built the RPMs on
    both RPMBuild VMs and published them; the 2.0.0 RPMs were removed from
    the public server as superseded (the human, 2026-12-07). **The human's process:** pull
    `main` and run `./ozo-rpmbuild.sh` from the clone, not from a release

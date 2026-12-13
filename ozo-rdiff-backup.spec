@@ -5,7 +5,7 @@ Summary:   Automates the use of rdiff-backup
 BuildArch: noarch
 
 License:   GPL-2.0-only
-URL:       https://github.com/onezeroone-dev/ozo-rdiff-backup
+URL:       https://github.com/onezeroone-dev/OZO-Rdiff-Backup
 Source0:   %{name}-%{version}.tar.gz
 
 Requires:  bash

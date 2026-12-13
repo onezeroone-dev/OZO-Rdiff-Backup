@@ -11,7 +11,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
 
 - **Tests (2026-12-06):** run on a Linux machine with `bats`, `bats-support`,
   `bats-assert` and `shellcheck` (the OZO Linux Lab VMs have them; sync with
-  `sh ~/Git/Orchestrator/claude/labs/ozo-lab-sync.sh ~/Git/Orchestrator/ozo-rdiff-backup ozo-lab-alma10`):
+  `sh ~/Git/Orchestrator/claude/labs/ozo-lab-sync.sh ~/Git/Orchestrator/OZO-Rdiff-Backup ozo-lab-alma10`):
   - Unit (no root, network or block devices): `bats tests/unit` (90 since
     2.0.0, of which 10 in `rpmbuild.bats` test `ozo-rpmbuild.sh` with stubs
     and 7 in `server-command.bats` test `RHOST_SERVER_COMMAND` and the
@@ -34,7 +34,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
     container with `/pkgs/old.rpm` and `/pkgs/new.rpm` (command in its header).
     End to end on the Alma VM (needs a git clone, because the lab sync sends
     no `.git`):
-    `git clone https://github.com/onezeroone-dev/ozo-rdiff-backup.git /var/tmp/ozotest-rb-git`
+    `git clone https://github.com/onezeroone-dev/OZO-Rdiff-Backup.git /var/tmp/ozotest-rb-git`
     then `OZO_RDIFF_GIT_DIR=/var/tmp/ozotest-rb-git bash tests/package/run-package-test.sh`
     (builds old.rpm from `v1.0.1` with `build-old-rpm.sh`: `git archive` as
     Source0 and `rpmbuild -bb` on the old spec in a scratch `_topdir`; builds
@@ -65,7 +65,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
   `OZO_RPMBUILD_TOPDIR=<scratch dir> OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh`
   builds unsigned in a scratch tree. The script always passes
   `--define "_topdir <tree>"` (default `/srv/rpmbuild`, which is also what the
-  build hosts' `~/.rpmmacros` sets, from `ozo-rpmbuild/.rpmmacros`), creates
+  build hosts' `~/.rpmmacros` sets, from `OZO-RPMBuild/.rpmmacros`), creates
   `SOURCES` and `SPECS` if missing, finds its files next to itself, and names
   the RPM it signs with `rpm -E %{?dist}`. Only the exact value `1` skips
   signing. With neither variable set (the build hosts) it lints, builds the
@@ -81,7 +81,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
   `rpm -E`, refuses a spec/script version mismatch, and lints the binary RPM
   with `ozo-rdiff-backup.rpmlintrc` before signing. **Verified** (EL10 lab,
   EL9 container) 2026-12-06. (1.0.1 hard-coded `OSRELE=10`.)
-- The spec is duplicated identically in `~/Git/Orchestrator/ozo-rpmbuild/SPECS/`.
+- The spec is duplicated identically in `~/Git/Orchestrator/OZO-RPMBuild/SPECS/`.
   **Verified**: `diff` on 2026-12-04.
 - Workstation tooling: `shellcheck`, `bats`, `rpmlint`, `rpmbuild`, Docker are
   not on the Git Bash PATH; WSL Debian 13 (trixie) has none of them.
