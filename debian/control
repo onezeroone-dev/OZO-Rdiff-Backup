@@ -1,0 +1,21 @@
+Source: ozo-rdiff-backup
+Section: admin
+Priority: optional
+Maintainer: One Zero One Repository Manager <repositories@onezeroone.dev>
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/onezeroone-dev/OZO-Rdiff-Backup
+
+Package: ozo-rdiff-backup
+Architecture: all
+Depends: ${misc:Depends},
+         cron | cron-daemon,
+         mount,
+         openssh-client,
+         rdiff-backup (>= 2.2),
+Description: Automates the use of rdiff-backup
+ This script automates the use of rdiff-backup to perform incremental
+ backups of remote Linux systems over SSH. It mounts a dedicated volume,
+ generates an increment, removes increments older than the configured age,
+ and takes the volume offline again.

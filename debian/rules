@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Install debian/changelog as the package's changelog. Without -X,
+# dh_installchangelogs takes CHANGELOG.md as the changelog of this native
+# package and leaves debian/changelog out; CHANGELOG.md is installed by
+# ozo-rdiff-backup.docs instead.
+override_dh_installchangelogs:
+	dh_installchangelogs -XCHANGELOG.md
+
+# Restrict the job configuration directory to root, as the RPM does: job
+# files name every host the server can reach.
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0750 debian/ozo-rdiff-backup/etc/ozo-rdiff-backup.conf.d
