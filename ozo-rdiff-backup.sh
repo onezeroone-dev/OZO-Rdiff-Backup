@@ -1,13 +1,13 @@
 #!/bin/bash
 # Script Name: ozo-rdiff-backup.sh
-# Version    : 2.0.1
+# Version    : 2.1.0
 # Description: This script automates the use of rdiff-backup to perform incremental backups of remote linux systems over SSH. It will mount a dedicated volume, generate an increment, perform increment maintenance, and unmount the volume.
 # Usage      : /usr/sbin/ozo-rdiff-backup.sh
 # Author     : Andy Lievertz <alievertz@onezeroone.dev>
-# Link       : https://github.com/onezeroone-dev/ozo-rdiff-backup/blob/main/README.md
+# Link       : https://github.com/onezeroone-dev/OZO-Rdiff-Backup/blob/main/README.md
 # Copyright  : Copyright (C) 2021-2026 Andy Lievertz
-# License    : GNU General Public License, version 2 only (GPL-2.0-only). This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License version 2 as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LICENSE file or https://www.gnu.org/licenses/old-licenses/gpl-2.0.html for details.
-# SPDX-License-Identifier: GPL-2.0-only
+# License    : GNU General Public License, version 3 only (GPL-3.0-only). This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LICENSE file or https://www.gnu.org/licenses/gpl-3.0.html for details.
+# SPDX-License-Identifier: GPL-3.0-only
 # Exit codes : 0 success; 1 any failure.
 
 # FUNCTIONS

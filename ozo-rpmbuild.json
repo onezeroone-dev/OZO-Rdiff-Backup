@@ -1,0 +1,4 @@
+{
+  "files": ["ozo-rdiff-backup", "ozo-rdiff-backup.conf", "ozo-rdiff-backup.sh", "ozo-rdiff-remote-host.conf.example", "LICENSE", "README.md", "CHANGELOG.md"],
+  "rpmlintrc": "ozo-rdiff-backup.rpmlintrc"
+}

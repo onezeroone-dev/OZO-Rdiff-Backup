@@ -1,0 +1,4 @@
+ozo-rdiff-backup etc/cron.d
+ozo-rdiff-backup.conf etc
+ozo-rdiff-remote-host.conf.example etc/ozo-rdiff-backup.conf.d
+ozo-rdiff-backup.sh usr/sbin

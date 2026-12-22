@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    purge)
+        # Remove the mount point only if it's empty and nothing is mounted on
+        # it; backups are never removed.
+        rmdir /srv/ozo-rdiff 2>/dev/null || true
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

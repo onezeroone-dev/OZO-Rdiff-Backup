@@ -1,6 +1,8 @@
 # OZO Rdiff Backup: onboarding plan (variant 1)
 
-Author: Linny (Senior Server Engineer), 2026-12-04. Status: approved by the human on 2026-12-06.
+Status: **Done** 2026-12-06. M1 to M4 finished; later work is in STATUS.md.
+
+Author: Linny (Senior Server Engineer), 2026-12-04. Approved by the human on 2026-12-06.
 
 Scope: get the team from "never seen it" to "understood, reviewed, documented
 and tested". This plan does not fix bugs; fixes follow in their own plan once
@@ -12,7 +14,7 @@ Done in a first pass on 2026-12-04; results in `../KNOWLEDGE.md`.
 
 1. Read `README.md`, `ozo-rdiff-backup.sh`, the spec, cron file, both config
    files, `ozo-rpmbuild.sh`, `CHANGELOG.md`, `LICENSE`. Done.
-2. Compare the spec with `ozo-rpmbuild/SPECS/ozo-rdiff-backup.spec`. Done:
+2. Compare the spec with `OZO-RPMBuild/SPECS/ozo-rdiff-backup.spec`. Done:
    identical.
 3. Still to do: read the rdiff-backup documentation on file selection,
    `--exclude-if-present` and server restrict modes, and fsck(8) and

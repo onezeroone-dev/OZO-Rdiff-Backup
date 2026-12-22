@@ -15,13 +15,8 @@ setup() {
     assert_success
 }
 
-@test "shellcheck passes on ozo-rpmbuild.sh" {
-    run shellcheck -s bash "${REPO_ROOT}/ozo-rpmbuild.sh"
-    assert_success
-}
-
 @test "shellcheck passes on the test helpers and package test scripts" {
-    run shellcheck -s bash "${REPO_ROOT}/tests/unit/test_helper.bash" "${REPO_ROOT}/tests/integration/integration_helper.bash" "${REPO_ROOT}/tests/integration/non_root_helper.bash" "${REPO_ROOT}/tests/package/install-upgrade-remove.sh" "${REPO_ROOT}/tests/package/build-old-rpm.sh" "${REPO_ROOT}/tests/package/run-package-test.sh"
+    run shellcheck -s bash "${REPO_ROOT}/tests/unit/test_helper.bash" "${REPO_ROOT}/tests/integration/integration_helper.bash" "${REPO_ROOT}/tests/integration/non_root_helper.bash" "${REPO_ROOT}/tests/package/install-upgrade-remove.sh" "${REPO_ROOT}/tests/package/build-old-rpm.sh" "${REPO_ROOT}/tests/package/run-package-test.sh" "${REPO_ROOT}/tests/package/deb-package-test.sh"
     assert_success
 }
 

@@ -2,6 +2,45 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
+
+Agents: Linny.
+- Licence switch (the human, 2026-12-19 rule; approved for this release): `LICENSE` is the unmodified GPL-3.0 text (sha256 `3972dc97...6986`; gnu.org timed out from every machine, so it came from Debian's `/usr/share/common-licenses/GPL-3`, identical to four other copies); headers of `ozo-rdiff-backup.sh` and `ozo-rdiff-reader`, spec `License: GPL-3.0-only`, `debian/copyright` `License: GPL-3`, README License section (sections 15 and 16). Copyright years already 2021-2026.
+- Version 2.1.0 in both scripts, spec (`%changelog`), `debian/changelog` (trixie) and CHANGELOG (dated 2026-12-22). README credit already "Version 2.0.0 and later were".
+- rpmlint: EL10 2.8.0 accepts `GPL-3.0-only`; EL9 1.11 warns `invalid-license GPL-3.0-only` (warning, exit 0, build continues). No filter added.
+- Ran on ozo-lab-alma10: unit 85/85 (closes the 2026-12-12 rename's "unverified" item); RPM package test 40 PASS, exit 0 (EL10 and EL9); unsigned EL9 build in `almalinux:9`, exit 0; Debian package test 54/54 with and without `OZO_DEBBUILD_PY`. Not committed; the consultant commits.
+
+## 2026-12-22 (Debian 13 package: tests and documentation)
+
+Agents: Linny.
+- New `tests/unit/ozo-debbuild-json.bats` (5 tests, each fails on a mutation) and the opt-in Debian package test `tests/package/deb-package-test.sh` (podman, `debian:13`, lintian with no E or W).
+- README: Debian 13 install section (key fingerprint checked before anything is trusted; marked "coming", the APT repository isn't live), test commands; CHANGELOG Unreleased line.
+- Ran on ozo-lab-alma10: unit 85/85; Debian package test 54/54, both with and without `OZO_DEBBUILD_PY`. Not committed; the consultant commits.
+
+## 2026-12-19 (README credit: Claude only)
+
+Agents: the consultant, Commela (README edit), Lawra (wording review).
+- Acknowledgements in the root README now credits Claude (Anthropic) and Claude Code only,
+  not individual agents (the human's decision; wording rules in Orchestrator
+  `claude/agents/commela.md`). Contributors below stays the internal record.
+- Documentation only; no tests run. Before a release, check the credit's versions
+  ("Version N was" versus "and later") still match.
+
+## 2026-12-12 (repo rename)
+
+Agents: the consultant (orchestrator-f4).
+- Repo renamed on GitHub and locally from `ozo-rdiff-backup` to `OZO-Rdiff-Backup` (the human's
+  mixed-case naming standard, `claude/knowledge/github-repo-settings.md`).
+- Updated repo URLs and repo-name mentions; package, script and log-tag names
+  stay lowercase. Bats suite not run; see STATUS, Done but unverified.
+
+## 2026-12-07 (release 2.0.1)
+
+Agents: the consultant (merge-release).
+
+- Squash-merged PR #5 into `main` (05f2aba) and released [v2.0.1](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.1), approved by the human. `development` rebuilt from the new `main`.
+- Next: the human builds the RPMs on both RPMBuild VMs (STATUS step 1).
+
 ## 2026-12-07 (2.0.1: rpmlint doc-directory fix)
 
 Agents: the consultant (coordination, docs), Linny (diagnosis, fix, regression test), Commela (wording), Contesta (official run and audit).
@@ -14,7 +53,7 @@ Agents: the consultant (coordination, docs), Linny (diagnosis, fix, regression t
 
 Agents: the consultant (merge-release).
 
-- Squash-merged PR #4 into `main` (bd76fe1) and released [v2.0.0](https://github.com/onezeroone-dev/ozo-rdiff-backup/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
+- Squash-merged PR #4 into `main` (bd76fe1) and released [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
 - Next: build the RPMs on both RPMBuild hosts (STATUS).
 
 ## 2026-12-07, later (the human's answers to the open questions; consultant's handoff)

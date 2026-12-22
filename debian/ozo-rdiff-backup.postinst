@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        # Create the backup volume's mount point, root-only (0700, as in the
+        # RPM): it holds copies of every host's files. Debian packages don't
+        # ship anything under /srv, so it's made here, and an existing one is
+        # left as it is.
+        if [ ! -e /srv/ozo-rdiff ]; then
+            install -d -m 0700 -o root -g root /srv/ozo-rdiff
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

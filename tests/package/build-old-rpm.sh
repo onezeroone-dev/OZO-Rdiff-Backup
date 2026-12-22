@@ -8,10 +8,10 @@
 # Environment: OZO_RDIFF_GIT_DIR, a git clone that has REF (default the top of
 # this source tree, which must then be a git clone, not a synced copy). For
 # example, on a lab VM:
-#   git clone https://github.com/onezeroone-dev/ozo-rdiff-backup.git /var/tmp/ozo-rdiff-backup-git
+#   git clone https://github.com/onezeroone-dev/OZO-Rdiff-Backup.git /var/tmp/ozo-rdiff-backup-git
 #   OZO_RDIFF_GIT_DIR=/var/tmp/ozo-rdiff-backup-git bash tests/package/build-old-rpm.sh v1.0.1 /var/tmp/pkgs
 #
-# Why not the old ozo-rpmbuild.sh: 1.0.1's signs and hard-codes /srv/rpmbuild.
+# Why not 1.0.1's own ozo-rpmbuild.sh: it signs and hard-codes /srv/rpmbuild.
 # This does what it did without either: "git archive" of REF as Source0
 # (named from the old spec's Version, prefix NAME-VERSION/), then
 # "rpmbuild -bb" on the old spec with its own _topdir. Runs on an Enterprise

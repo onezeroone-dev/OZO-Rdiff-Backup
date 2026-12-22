@@ -1,0 +1,16 @@
+# The job configuration directory is restricted to root on purpose (0750, as
+# in the RPM): job files name every host the server can reach.
+non-standard-dir-perm 0750 != 0755 [etc/ozo-rdiff-backup.conf.d/]
+
+# The command keeps its published name, the same as in the RPM, the cron job
+# and the README, so existing instructions and scripts keep working.
+script-with-language-extension [usr/sbin/ozo-rdiff-backup.sh]
+
+# The schedule is a cron job, as in the RPM, so both packages run the same
+# way and an operator edits the same file; a systemd timer is a possible
+# later change for both.
+missing-systemd-timer-for-cron-script [etc/cron.d/ozo-rdiff-backup]
+
+# There is no manual page yet; the README, installed in
+# /usr/share/doc/ozo-rdiff-backup, is the documentation, as in the RPM.
+no-manual-page [usr/sbin/ozo-rdiff-backup.sh]

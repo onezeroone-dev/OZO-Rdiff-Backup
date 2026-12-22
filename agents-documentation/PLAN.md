@@ -38,11 +38,11 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` pending · `[-]` dropped
   Check free space on live backup volumes as part of this. Asked for by the
   human 2026-12-04. Details: KNOWLEDGE.md and plan section 2.
 - [x] **M6: The human's 2026-12-07 decisions** (done 2026-12-07: log tag D4, RB-7 non-root reader D5 with PaulBlart's review, C1 deferred D6, renumbered 2.0.0 D7; Contesta Green and sound)
-- [x] **M7: Release 2.0.0** (done 2026-12-07: [v2.0.0](https://github.com/onezeroone-dev/ozo-rdiff-backup/releases/tag/v2.0.0))
-- [~] **M8: Release 2.0.1** (rpmlint doc-directory fix, D9; Contesta Green 2026-12-07; then RPM builds on both hosts, STATUS step 1)
+- [x] **M7: Release 2.0.0** (done 2026-12-07: [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0))
+- [x] **M8: Release 2.0.1** (done 2026-12-07: [v2.0.1](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.1), rpmlint doc-directory fix, D9; RPM builds next, STATUS step 1)
 
 ## Plan variants
 
 | Plan file | Status | Notes |
 |---|---|---|
-| `plans/ozo-rdiff-backup-onboarding-plan-1.md` | Approved | Written by Linny 2026-12-04; approved by the human 2026-12-06. |
+| `plans/ozo-rdiff-backup-onboarding-plan-1.md` | Done 2026-12-06 | Written by Linny 2026-12-04; approved by the human 2026-12-06. |

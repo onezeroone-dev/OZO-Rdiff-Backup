@@ -7,33 +7,83 @@ OZO Rdiff Backup uses `rdiff-backup` to make incremental backups of remote Linux
 
 The script runs with no arguments, usually from cron. Each run mounts the backup volume at `/srv/ozo-rdiff`, reads the configuration files in `/etc/ozo-rdiff-backup.conf.d`, backs up each remote system, removes increments older than `RAGE` days, and unmounts the volume. On the day of the week you choose, it also checks the volume's filesystem after unmounting it.
 
-It's written for system administrators who back up Linux servers from an Enterprise Linux system.
+It's written for system administrators who back up Linux servers from an Enterprise Linux or Debian 13 system.
 
 ## Prerequisites
-* An _rdiff-backup system_ running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, with a partition (which can be on an external disk) to hold the backups.
+* An _rdiff-backup system_ running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with a partition (which can be on an external disk) to hold the backups.
 * One or more _remote systems_ with `rdiff-backup` 2.2 or later and an SSH server. Any Linux can be a remote system. To back up through a non-root user instead of `root`, the remote system also needs `sudo` and `setpriv` from util-linux 2.36 or later (see [Back up as a non-root user](#back-up-as-a-non-root-user)).
 
 ## Installation
 To install this script on your rdiff-backup system, first register the One Zero One repository.
 
-### AlmaLinux 10, Red Hat Enterprise Linux 10, Rocky Linux 10 (RPM)
+### AlmaLinux, Red Hat Enterprise Linux and Rocky Linux 9 or 10 (RPM)
+These steps are also published, with the key's fingerprint, on [the One Zero One repository key page](https://onezeroone.dev/verify-and-install-the-one-zero-one-package-repositories/). Run them as `root`. The same commands work on EL9 and EL10: `$(rpm -E %rhel)` gives the host's EL release (`9` or `10`).
+
+#### Verified installation
+First install `gpg`, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/10/noarch/onezeroone-release-latest.el10.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
+dnf install gnupg2
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/el/RPM-GPG-KEY-ONEZEROONE
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; `rpm --import` imports every key in the file. Compare it with the fingerprint on the key page, too. If it shows anything else, stop and delete the file. If it matches, import the key, install the release package with signature checking turned on, then install the script:
+
+```bash
+rpm --import "$KEY"
+dnf --setopt=localpkg_gpgcheck=1 install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
+rm -f "$KEY"
 dnf repolist
 dnf -y install ozo-rdiff-backup
 ```
 
-### AlmaLinux 9, Red Hat Enterprise Linux 9, Rocky Linux 9 (RPM)
+EL9 and EL10 don't check the signature of a package installed from a URL by default; `--setopt=localpkg_gpgcheck=1` makes `dnf` check the release package against the key you just imported before it runs anything as `root`.
+
+#### Quick installation (trusts HTTPS only)
+If you're willing to trust the HTTPS connection to the repository server alone, install the release package and the script directly:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/9/noarch/onezeroone-release-latest.el9.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
-dnf repolist
+dnf install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
 dnf -y install ozo-rdiff-backup
 ```
 
-### Debian
-There's no Debian package yet. A Debian system can still be a _remote system_.
+Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
+
+### Debian 13 "trixie" (DEB)
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-rdiff-backup` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
+
+Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
+```bash
+apt-get update
+apt-get install curl gpg
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/deb/onezeroone-archive-keyring.gpg
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; APT would trust every key in the file. If it shows anything else, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
+
+```bash
+install -d -m 0755 /etc/apt/keyrings
+install -m 0644 "$KEY" /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+rm -f "$KEY"
+cat > /etc/apt/sources.list.d/onezeroone.sources <<'END'
+Types: deb
+URIs: https://repositories.onezeroone.dev/deb
+Suites: trixie
+Components: main contrib
+Signed-By: /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+END
+apt-get update
+apt-get install ozo-rdiff-backup
+```
+
+The package creates `/srv/ozo-rdiff`, the backup volume's mount point, owned by `root` with mode 0700, unless it already exists (then it's left as it is). Removing the package leaves it in place; purging it (`apt-get purge ozo-rdiff-backup`) removes it only when it's empty, so backups are never deleted.
+
+A Debian system can also be a _remote system_ without this package.
 
 ### Remote systems
 On each remote system (as `root`), install `rdiff-backup`:
@@ -190,9 +240,10 @@ Create the key on the rdiff-backup system and fetch the remote system's host key
 3. Let `ozo-rdiff` run the wrapper, and nothing else, as `root` without a password. The `""` at the end means "with no arguments"; without it, `sudo` would allow any arguments. Check the file with `visudo` before putting it in place, because a broken file in `/etc/sudoers.d` can stop `sudo` working for everyone:
 
     ```bash
-    printf '%s\n' 'ozo-rdiff ALL=(root) NOPASSWD: /usr/local/libexec/ozo-rdiff-reader ""' > /tmp/ozo-rdiff.sudoers
-    visudo -cf /tmp/ozo-rdiff.sudoers && install -o root -g root -m 0440 /tmp/ozo-rdiff.sudoers /etc/sudoers.d/ozo-rdiff
-    rm -f /tmp/ozo-rdiff.sudoers
+    SUDOERS=$(mktemp)
+    printf '%s\n' 'ozo-rdiff ALL=(root) NOPASSWD: /usr/local/libexec/ozo-rdiff-reader ""' > "$SUDOERS"
+    visudo -cf "$SUDOERS" && install -o root -g root -m 0440 "$SUDOERS" /etc/sudoers.d/ozo-rdiff
+    rm -f "$SUDOERS"
     ```
 
 4. Install the rdiff-backup system's public key for `ozo-rdiff`, on one line, where `192.0.2.10` is the rdiff-backup system's address. The forced command runs the wrapper whatever the rdiff-backup system asks for. The file belongs to `root` and is readable by everyone (it holds only a public key), so `ozo-rdiff` can read it but not change it; the SSH server accepts a key file and directories owned by `root`:
@@ -287,7 +338,7 @@ journalctl -t ozo-rdiff-backup -p err --since yesterday
 A run that failed logs `Rdiff-Backup finished with errors.` Your monitoring system can alert on that line, or on the exit status if it runs the script itself. Watch the free space on the backup volume too; increments grow with every change on the remote systems until they are older than `RAGE` days.
 
 ## Testing
-The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support` and `bats-assert`, and `shellcheck`.
+The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support` and `bats-assert`, `shellcheck` and Python 3.
 
 * Unit tests run on any Linux machine, with no network, block devices or `root`, because every external command is replaced by a stub (a stand-in script that records how it was called):
 
@@ -303,16 +354,29 @@ The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support`
 
     With the variable set, the tests fail if they aren't run as `root`, instead of skipping, so a run that tested nothing can't pass.
 
-* The package test installs, upgrades from an older RPM and removes the package inside throwaway Enterprise Linux containers. On an Enterprise Linux machine with `git`, `rpmbuild`, `rpmlint`, `setfacl` (from the `acl` package) and `podman`, this builds the older release from git (default `v1.0.1`) and this tree's RPM, both unsigned, and runs the test in AlmaLinux 10 and 9 containers. If the tree you run it from isn't a git clone, set `OZO_RDIFF_GIT_DIR` to a git clone of this repository that has the older release's tag:
+* The package test installs, upgrades from an older RPM and removes the package inside throwaway Enterprise Linux containers. On an Enterprise Linux machine with `git`, `rpmbuild`, `rpmlint`, `setfacl` (from the `acl` package) and `podman`, this builds the older release from git (default `v1.0.1`) and this tree's RPM, both unsigned, and runs the test in AlmaLinux 10 and 9 containers. It builds this tree's RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. If the tree you run it from isn't a git clone, set `OZO_RDIFF_GIT_DIR` to a git clone of this repository that has the older release's tag:
 
     ```bash
+    export OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py
     OZO_RDIFF_GIT_DIR=/path/to/clone bash tests/package/run-package-test.sh
     ```
 
-* To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+* The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
     ```bash
-    OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+    python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
+    ```
+
+* The Debian package test builds this tree's `.deb` in a throwaway Debian 13 container with `podman`, as an unprivileged user, and fails if `lintian` reports any error or warning. It then installs the package with its dependencies, checks file modes, owners and configuration files (conffiles), and removes, reinstalls and purges it, checking that an operator's changes are kept until the purge. It also checks that `/srv/ozo-rdiff` is created on install and removed on purge only when it's empty. Nothing is installed on the machine that runs `podman`, such as the OZO Linux Lab AlmaLinux VM. If `OZO_DEBBUILD_PY` names `ozo-debbuild.py`, the One Zero One Debian build script in the maintainer's private OZO-DEBBuild repository, the test builds with it (unsigned); otherwise it copies the files listed in `ozo-debbuild.json` and `debian/` and runs `dpkg-buildpackage` itself, and says so:
+
+    ```bash
+    OZO_DEBBUILD_PY=/path/to/OZO-DEBBuild/ozo-debbuild.py bash tests/package/deb-package-test.sh
+    ```
+
+    The Debian package is built from `debian/` and the files listed in `ozo-debbuild.json`; the unit test `tests/unit/ozo-debbuild-json.bats` checks that list, and that `debian/changelog` names the spec's version and the distribution `trixie`. To build an unsigned test package in a scratch tree on a Debian 13 machine, as a user other than `root`:
+
+    ```bash
+    python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/debbuild-test --no-sign
     ```
 
 ## Notes
@@ -323,10 +387,10 @@ The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support`
 ## License
 Copyright (C) 2021-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2](LICENSE) only (SPDX: `GPL-2.0-only`). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
-Red Hat and Red Hat Enterprise Linux are trademarks or registered trademarks of Red Hat, Inc. or its subsidiaries in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. MySQL is a registered trademark of Oracle and/or its affiliates. Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Claude and Claude Code are trademarks of Anthropic. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
+Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. MySQL is a registered trademark of Oracle and/or its affiliates. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
 
 ## Acknowledgements
-This project was developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Linny (Linux code review, fixes, tests and the non-root backup setup), PaulBlart (security review), Lawra (licensing and disclosure review), Commela (comments and documentation) and Contesta (test audit). The consultant and the agents are all Claude, run with different instructions. The maintainer, Andy Lievertz, directed and reviewed all of this work and remains responsible for it.
+The maintainer wrote versions 1.0.0 to 1.0.1 of this project. Version 2.0.0 and later were developed with Claude (Anthropic) through Claude Code. The maintainer directed and reviewed that work and remains responsible for the whole project.
