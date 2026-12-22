@@ -287,7 +287,7 @@ journalctl -t ozo-rdiff-backup -p err --since yesterday
 A run that failed logs `Rdiff-Backup finished with errors.` Your monitoring system can alert on that line, or on the exit status if it runs the script itself. Watch the free space on the backup volume too; increments grow with every change on the remote systems until they are older than `RAGE` days.
 
 ## Testing
-The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support` and `bats-assert`, and `shellcheck`.
+The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support` and `bats-assert`, `shellcheck` and Python 3.
 
 * Unit tests run on any Linux machine, with no network, block devices or `root`, because every external command is replaced by a stub (a stand-in script that records how it was called):
 
@@ -303,16 +303,17 @@ The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support`
 
     With the variable set, the tests fail if they aren't run as `root`, instead of skipping, so a run that tested nothing can't pass.
 
-* The package test installs, upgrades from an older RPM and removes the package inside throwaway Enterprise Linux containers. On an Enterprise Linux machine with `git`, `rpmbuild`, `rpmlint`, `setfacl` (from the `acl` package) and `podman`, this builds the older release from git (default `v1.0.1`) and this tree's RPM, both unsigned, and runs the test in AlmaLinux 10 and 9 containers. If the tree you run it from isn't a git clone, set `OZO_RDIFF_GIT_DIR` to a git clone of this repository that has the older release's tag:
+* The package test installs, upgrades from an older RPM and removes the package inside throwaway Enterprise Linux containers. On an Enterprise Linux machine with `git`, `rpmbuild`, `rpmlint`, `setfacl` (from the `acl` package) and `podman`, this builds the older release from git (default `v1.0.1`) and this tree's RPM, both unsigned, and runs the test in AlmaLinux 10 and 9 containers. It builds this tree's RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. If the tree you run it from isn't a git clone, set `OZO_RDIFF_GIT_DIR` to a git clone of this repository that has the older release's tag:
 
     ```bash
+    export OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py
     OZO_RDIFF_GIT_DIR=/path/to/clone bash tests/package/run-package-test.sh
     ```
 
-* To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+* The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
     ```bash
-    OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+    python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
     ```
 
 ## Notes

@@ -1,11 +1,25 @@
 # Status: resume here
 
-Last handoff: 2026-12-12
+Last handoff: 2026-12-21
 
 Version **2.0.1** is a packaging-only fix on top of
 [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0)
 (released 2026-12-07; history of the 2.0.0 cycle in [LOG.md](LOG.md) and
 DECISIONS D2-D8). The script's behaviour and configuration are unchanged.
+
+## 2026-12-21: RPM builds moved to the central ozo-rpmbuild.py
+
+The human decided (OZO-RPMBuild DECISIONS.md D3) that one script,
+`ozo-rpmbuild.py` in the private OZO-RPMBuild repository, builds every OZO
+package. This repo's `ozo-rpmbuild.sh` and its build-script bats tests are
+gone; `ozo-rpmbuild.json` (tarball files and rpmlintrc) is all that is left
+here, checked by `tests/unit/ozo-rpmbuild-json.bats` (needs python3). The
+package test now needs `OZO_RPMBUILD_PY` set to the path of
+`ozo-rpmbuild.py`, and fails without it. Build on a host:
+`./ozo-rpmbuild.py --clone-dir ~/Git/OZO-Rdiff-Backup` from the OZO-RPMBuild clone,
+on a clean `main` level with `origin/main`. **Merge order:** `main` must
+carry `ozo-rpmbuild.json` before the central script can build it; no
+release is needed for that, so it can ride along with the next one.
 
 - **The bug:** the human's first real build of 2.0.0 on the AlmaLinux 10
   RPMBuild VM stopped at rpmlint:
@@ -70,7 +84,7 @@ None.
   ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
   bats unit suite was not run (the lab VM was being reinstalled): run it on
   `ozo-lab-alma10` before the next release.
-- `ozo-rpmbuild.sh` with signing on the real build hosts.
+- The central `ozo-rpmbuild.py` with signing on the real build hosts (tested with a throwaway key only).
 - An EL9 build host with rpmlint 1.x under a default ACL (only EL10 with
   rpmlint 2.8.0 was tested; the container checks catch the bug either way).
 - rdiff-backup 2.2.7 end to end; remotes with util-linux older than 2.36,

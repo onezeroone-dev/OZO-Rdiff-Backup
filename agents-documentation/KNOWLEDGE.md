@@ -12,10 +12,11 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
 - **Tests (2026-12-06):** run on a Linux machine with `bats`, `bats-support`,
   `bats-assert` and `shellcheck` (the OZO Linux Lab VMs have them; sync with
   `sh ~/Git/Orchestrator/claude/labs/ozo-lab-sync.sh ~/Git/Orchestrator/OZO-Rdiff-Backup ozo-lab-alma10`):
-  - Unit (no root, network or block devices): `bats tests/unit` (90 since
-    2.0.0, of which 10 in `rpmbuild.bats` test `ozo-rpmbuild.sh` with stubs
-    and 7 in `server-command.bats` test `RHOST_SERVER_COMMAND` and the
-    wrapper). Without `shellcheck` the four `shellcheck.bats` tests fail
+  - Unit (no root, network or block devices): `bats tests/unit` (80 since
+    2026-12-21, of which 1 in `ozo-rpmbuild-json.bats` checks
+    `ozo-rpmbuild.json` and 7 in `server-command.bats` test `RHOST_SERVER_COMMAND` and the
+    wrapper). (90 from 2.0.0 until 2026-12-21, with 10 `rpmbuild.bats` tests of the old
+    `ozo-rpmbuild.sh` and a shellcheck test of it.) Without `shellcheck` the three `shellcheck.bats` tests fail
     (they don't skip).
     `stub_stat_owner UID FILE` (`test_helper.bash`) fakes a file's owner for
     the "not owned by root" check, which otherwise accepts the running user.
@@ -38,13 +39,14 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
     then `OZO_RDIFF_GIT_DIR=/var/tmp/ozotest-rb-git bash tests/package/run-package-test.sh`
     (builds old.rpm from `v1.0.1` with `build-old-rpm.sh`: `git archive` as
     Source0 and `rpmbuild -bb` on the old spec in a scratch `_topdir`; builds
-    new.rpm unsigned with `ozo-rpmbuild.sh`; runs EL10 and EL9 containers).
+    new.rpm unsigned with the central `ozo-rpmbuild.py --no-sign`, whose path
+    goes in the required `OZO_RPMBUILD_PY`; runs EL10 and EL9 containers).
     Since 2.0.1 it first gives new.rpm's build tree a group-writable default
     ACL (`setfacl -d -m u::rwx,g::rwx,o::rx`) as a regression test for the
     2.0.0 bug: a default ACL overrides rpmbuild's umask 022, and without
     `%defattr(-,root,root,0755)` the doc and licence directories were packaged
     0775 (rpmlint `non-standard-dir-perm`, an error that stops
-    `ozo-rpmbuild.sh`; `install-upgrade-remove.sh` also checks both modes).
+    the build (then `ozo-rpmbuild.sh`, now `ozo-rpmbuild.py`, which exits 1); `install-upgrade-remove.sh` also checks both modes).
     So the runner needs `setfacl` (the `acl` package) and a filesystem with
     ACLs under `/var/tmp`. **Verified** by Linny on
     ozo-lab-alma10, 2026-12-07: fails on the 2.0.0 spec (rc=64), passes on 2.0.1.
@@ -59,30 +61,28 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
   - `OZO_RDIFF_SCRIPT=<path>` runs the unit or integration suite against
     another copy of the script (used to show tests fail on 1.0.1).
   **Verified** 2026-12-06.
-- **Test builds of the RPM** (the `ozo-rpmbuild.sh` switches are the same in
-  ozo-znap-and-zhip, ozo-rdiff-backup, ozo-mariadb-backup and
-  ozo-virt-install since 2026-12-06):
-  `OZO_RPMBUILD_TOPDIR=<scratch dir> OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh`
-  builds unsigned in a scratch tree. The script always passes
-  `--define "_topdir <tree>"` (default `/srv/rpmbuild`, which is also what the
-  build hosts' `~/.rpmmacros` sets, from `OZO-RPMBuild/.rpmmacros`), creates
-  `SOURCES` and `SPECS` if missing, finds its files next to itself, and names
-  the RPM it signs with `rpm -E %{?dist}`. Only the exact value `1` skips
-  signing. With neither variable set (the build hosts) it lints, builds the
-  SRPM and RPM, and signs, as before. **Verified** 2026-12-06: stub unit tests
-  (`tests/unit/*rpmbuild.bats`) on both lab VMs, and unsigned builds of all
-  four on `ozo-lab-alma10` (EL10). Signing on the real build hosts: not run.
+- **Building the RPM (since 2026-12-21, OZO-RPMBuild DECISIONS.md D3):** one
+  central script, `ozo-rpmbuild.py` in the private OZO-RPMBuild repository,
+  builds every OZO package; this repo's `ozo-rpmbuild.sh` and its
+  `rpmbuild.bats` are gone. The script reads name, version, release and arch
+  from the spec, and the tarball files and rpmlintrc from this repo's
+  `ozo-rpmbuild.json` (checked by `tests/unit/ozo-rpmbuild-json.bats`, which
+  needs python3); its own tests live in OZO-RPMBuild. On the build hosts:
+  `./ozo-rpmbuild.py --clone-dir ~/Git/OZO-Rdiff-Backup` from the OZO-RPMBuild
+  clone, on a clean `main` level with `origin/main` (signed builds refuse
+  anything else). Test build, unsigned, in a scratch tree:
+  `python3 <OZO-RPMBuild>/ozo-rpmbuild.py --clone-dir . --topdir <scratch>
+  --no-sign`. The tarball is built from the working tree, so a test build
+  includes uncommitted edits. Signing on the real build hosts: not run.
 - Target platform: AlmaLinux, RHEL and Rocky Linux 9 and 10 from the One Zero
   One repository; Debian packaging "PENDING". `rdiff-backup` itself comes from
   the distribution (EPEL on EL). **Verified**: README.
-- Build: `bash ozo-rpmbuild.sh` on an EL build host with `/srv/rpmbuild`
-  (or `OZO_RPMBUILD_TOPDIR`), `rpmlint`, `rpmbuild` and a signing key. Since
-  2.0.0 it finds its files next to itself, reads the EL release and dist from
-  `rpm -E`, refuses a spec/script version mismatch, and lints the binary RPM
-  with `ozo-rdiff-backup.rpmlintrc` before signing. **Verified** (EL10 lab,
-  EL9 container) 2026-12-06. (1.0.1 hard-coded `OSRELE=10`.)
-- The spec is duplicated identically in `~/Git/Orchestrator/OZO-RPMBuild/SPECS/`.
-  **Verified**: `diff` on 2026-12-04.
+- Build: see "Building the RPM" above. Until 2026-12-21 this repo had its own
+  `ozo-rpmbuild.sh` (2.0.0: files found next to itself, EL release and dist
+  from `rpm -E`, spec/script version check, binary RPM linted with
+  `ozo-rdiff-backup.rpmlintrc`; 1.0.1 hard-coded `OSRELE=10`).
+- The spec here is the source of truth; OZO-RPMBuild stopped keeping copies
+  in `SPECS/` on 2026-12-12.
 - Workstation tooling: `shellcheck`, `bats`, `rpmlint`, `rpmbuild`, Docker are
   not on the Git Bash PATH; WSL Debian 13 (trixie) has none of them.
   **Verified**: `command -v` checks on 2026-12-04.
@@ -295,7 +295,13 @@ Both settled 2026-12-06 (true; fixed in 2.0.0, then numbered 1.0.2). Kept as his
   replaces them with `rdiff-backup server`. **Hypothesis**: test in the VM;
   if true, validation fails for every correctly secured host.
 
-## How `ozo-rpmbuild.sh` is used (the human, 2026-12-06)
+## How the RPM is built on the build hosts
+
+**Superseded 2026-12-21:** the human now builds with the central
+`ozo-rpmbuild.py` from a clean clone of `main` (see "Building the RPM"
+above). The notes below are history.
+
+### How `ozo-rpmbuild.sh` was used (the human, 2026-12-06)
 
 - `ozo-rpmbuild.sh` is meant to be run on **each** RPMBuild VM (`OZO AlmaLinux 9
   RPMBuild` and `OZO AlmaLinux 10 RPMBuild`) to produce the RPM for that OS

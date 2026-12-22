@@ -30,9 +30,9 @@ Approved plans are kept in [plans/](plans/), named
 - [../ozo-rdiff-backup.conf](../ozo-rdiff-backup.conf): global settings (`/etc/ozo-rdiff-backup.conf`).
 - [../ozo-rdiff-remote-host.conf.example](../ozo-rdiff-remote-host.conf.example): per-host job template.
 - [../ozo-rdiff-backup](../ozo-rdiff-backup): the `/etc/cron.d` file.
-- [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): packs the tarball, lints, builds and signs the RPM on a build host.
+- [../ozo-rpmbuild.json](../ozo-rpmbuild.json): the files for the source tarball and the rpmlint filters, read by the central `ozo-rpmbuild.py` in OZO-RPMBuild, which builds and signs the RPM (since 2026-12-21; this repo's `ozo-rpmbuild.sh` is gone).
 - [../LICENSE](../LICENSE): GNU GPL version 2 (the project is GPL-2.0-only).
-- [../ozo-rdiff-backup.rpmlintrc](../ozo-rdiff-backup.rpmlintrc): rpmlint filters used by `ozo-rpmbuild.sh`, each explained.
+- [../ozo-rdiff-backup.rpmlintrc](../ozo-rdiff-backup.rpmlintrc): rpmlint filters used by `ozo-rpmbuild.py`, each explained.
 - [../tests/](../tests/): `unit/` (Bats, stubbed), `integration/` (real backup and restore, gated by `OZO_RDIFF_INTEGRATION=1`), `package/` (install, upgrade, remove in an EL container).
 - [REVIEW-2026-12-06-CODE.md](REVIEW-2026-12-06-CODE.md) (Linny) and [REVIEW-2026-12-06-SECURITY.md](REVIEW-2026-12-06-SECURITY.md) (PaulBlart): the first reviews and what became of each finding.
 
