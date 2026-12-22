@@ -1,9 +1,20 @@
+ozo-rdiff-backup (2.1.0) trixie; urgency=medium
+
+  * First Debian package to be published.
+  * Licence changed to the GNU General Public License, version 3 only
+    (GPL-3.0-only); earlier releases keep GPL-2.0-only.
+  * The script's behaviour, ozo-rdiff-reader and the configuration are
+    unchanged.
+
+ -- One Zero One Repository Manager <repositories@onezeroone.dev>  Tue, 22 Dec 2026 12:00:00 +0000
+
 ozo-rdiff-backup (2.0.1) trixie; urgency=medium
 
-  * First Debian package, installing the same files, modes and
-    configuration files as the 2.0.1 RPM. The backup mount point
-    /srv/ozo-rdiff is created by the maintainer script instead of shipped,
-    because Debian packages don't install anything under /srv.
+  * Debian packaging added (built for testing, never published),
+    installing the same files, modes and configuration files as the 2.0.1
+    RPM. The backup mount point /srv/ozo-rdiff is created by the
+    maintainer script instead of shipped, because Debian packages don't
+    install anything under /srv.
   * 2.0.1 changed only the RPM packaging (documentation directory modes).
   * 2.0.0: back up a remote system as a non-root user that can read every
     file but not write to them (RHOST_SERVER_COMMAND, ozo-rdiff-reader;

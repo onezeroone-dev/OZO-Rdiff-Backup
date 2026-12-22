@@ -2,6 +2,14 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
+
+Agents: Linny.
+- Licence switch (the human, 2026-12-19 rule; approved for this release): `LICENSE` is the unmodified GPL-3.0 text (sha256 `3972dc97...6986`; gnu.org timed out from every machine, so it came from Debian's `/usr/share/common-licenses/GPL-3`, identical to four other copies); headers of `ozo-rdiff-backup.sh` and `ozo-rdiff-reader`, spec `License: GPL-3.0-only`, `debian/copyright` `License: GPL-3`, README License section (sections 15 and 16). Copyright years already 2021-2026.
+- Version 2.1.0 in both scripts, spec (`%changelog`), `debian/changelog` (trixie) and CHANGELOG (dated 2026-12-22). README credit already "Version 2.0.0 and later were".
+- rpmlint: EL10 2.8.0 accepts `GPL-3.0-only`; EL9 1.11 warns `invalid-license GPL-3.0-only` (warning, exit 0, build continues). No filter added.
+- Ran on ozo-lab-alma10: unit 85/85 (closes the 2026-12-12 rename's "unverified" item); RPM package test 40 PASS, exit 0 (EL10 and EL9); unsigned EL9 build in `almalinux:9`, exit 0; Debian package test 54/54 with and without `OZO_DEBBUILD_PY`. Not committed; the consultant commits.
+
 ## 2026-12-22 (Debian 13 package: tests and documentation)
 
 Agents: Linny.

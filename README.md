@@ -7,10 +7,10 @@ OZO Rdiff Backup uses `rdiff-backup` to make incremental backups of remote Linux
 
 The script runs with no arguments, usually from cron. Each run mounts the backup volume at `/srv/ozo-rdiff`, reads the configuration files in `/etc/ozo-rdiff-backup.conf.d`, backs up each remote system, removes increments older than `RAGE` days, and unmounts the volume. On the day of the week you choose, it also checks the volume's filesystem after unmounting it.
 
-It's written for system administrators who back up Linux servers from an Enterprise Linux system.
+It's written for system administrators who back up Linux servers from an Enterprise Linux or Debian 13 system.
 
 ## Prerequisites
-* An _rdiff-backup system_ running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 once its package is published (see [Installation](#installation)), with a partition (which can be on an external disk) to hold the backups.
+* An _rdiff-backup system_ running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with a partition (which can be on an external disk) to hold the backups.
 * One or more _remote systems_ with `rdiff-backup` 2.2 or later and an SSH server. Any Linux can be a remote system. To back up through a non-root user instead of `root`, the remote system also needs `sudo` and `setpriv` from util-linux 2.36 or later (see [Back up as a non-root user](#back-up-as-a-non-root-user)).
 
 ## Installation
@@ -52,7 +52,7 @@ dnf -y install ozo-rdiff-backup
 Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
 
 ### Debian 13 "trixie" (DEB)
-> **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-rdiff-backup` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
 
 Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
 
@@ -387,7 +387,7 @@ The tests use [Bats](https://github.com/bats-core/bats-core) with `bats-support`
 ## License
 Copyright (C) 2021-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2 only (GPL-2.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
 Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. MySQL is a registered trademark of Oracle and/or its affiliates. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.

@@ -12,7 +12,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
 - **Tests (2026-12-06):** run on a Linux machine with `bats`, `bats-support`,
   `bats-assert` and `shellcheck` (the OZO Linux Lab VMs have them; sync with
   `sh ~/Git/Orchestrator/claude/labs/ozo-lab-sync.sh ~/Git/Orchestrator/OZO-Rdiff-Backup ozo-lab-alma10`):
-  - Unit (no root, network or block devices): `bats tests/unit` (80 since
+  - Unit (no root, network or block devices): `bats tests/unit` (85 since 2026-12-22, adding the 5 in `ozo-debbuild-json.bats`; **Verified** 85/85 on ozo-lab-alma10 2026-12-22 for 2.1.0. 80 since
     2026-12-21, of which 1 in `ozo-rpmbuild-json.bats` checks
     `ozo-rpmbuild.json` and 7 in `server-command.bats` test `RHOST_SERVER_COMMAND` and the
     wrapper). (90 from 2.0.0 until 2026-12-21, with 10 `rpmbuild.bats` tests of the old
@@ -134,7 +134,7 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
   with the host FQDN. **Verified**: lines 24–34.
 - RPM: `Requires: bash` only; `/etc/ozo-rdiff-backup.conf` and the cron file
   are `%config(noreplace)`; `/srv/ozo-rdiff` is created in `%post` with
-  `[[ ]]`, not owned in `%files`; `License: GPL` while LICENSE is GPL v2.
+  `[[ ]]`, not owned in `%files`; `License: GPL-3.0-only` and LICENSE GPL-3.0 since 2.1.0 (2.0.x: `GPL-2.0-only`; 1.0.x: `License: GPL` with a GPL v2 LICENSE).
   **Verified**: spec.
 
 ## Facts confirmed in the lab (rdiff-backup 2.2.6, 2026-12-06)
@@ -166,6 +166,12 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
 - rpmlint 1.11 (EL9) has `--file` but not `-r` or `--ignore-unused-rpmlintrc`,
   wants `Requires: cron` (nothing on EL provides it); rpmlint 2.8 (EL10)
   wants `Requires: crontabs` and errors on unused filters. **Verified.**
+- **Licence name and rpmlint (2.1.0):** `License: GPL-3.0-only` (SPDX).
+  rpmlint 2.8.0 (EL10) accepts it; rpmlint 1.11 (EL9) warns
+  `W: invalid-license GPL-3.0-only` on the built RPM (it predates Fedora's
+  SPDX names). A warning: rpmlint exits 0 and `ozo-rpmbuild.py` goes on, so
+  there's deliberately no filter. **Verified** 2026-12-22: unsigned
+  `ozo-rpmbuild.py` build in an `almalinux:9` container, exit 0.
 
 ## Pitfalls and fixes
 

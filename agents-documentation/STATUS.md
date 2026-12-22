@@ -1,6 +1,31 @@
 # Status: resume here
 
-Last handoff: 2026-12-21 (Debian package tests added 2026-12-22)
+Last handoff: 2026-12-21 (Debian package tests added 2026-12-22; 2.1.0 prepared 2026-12-22)
+
+**Contesta's official pre-release run (2026-12-22): Green.** unit 85/85, RPM EL9+EL10 40 PASS, Debian 54/54 with and without OZO_DEBBUILD_PY; CT-M8 killed, CT-M5 to CT-M7 (version) and CT-M9 (licence) survived. `dpkg-parsechangelog` and `rpmspec -P` clean; built packages report 2.1.0 and GPL-3.0-only. Commela (final wording) and Lawra (licence switch, LICENSE hash checked against a gnu.org capture) reviewed the same day: no blockers.
+
+## 2026-12-22: version 2.1.0 prepared, not yet released
+
+Linny prepared 2.1.0 on `development` (uncommitted until the consultant
+commits; no merge or tag yet). Approved by the human: Debian 13 package as the
+new feature, with the central `ozo-rpmbuild.py` move and the README work
+riding along, and the **licence switch to GPL-3.0-only** (past releases keep
+GPL-2.0-only). Changed: `LICENSE` (unmodified GPL-3.0 text, sha256
+`3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`), the
+headers and SPDX lines of `ozo-rdiff-backup.sh` and `ozo-rdiff-reader`, spec
+`License:` and `%changelog`, `debian/copyright` (`License: GPL-3`),
+`debian/changelog` (2.1.0, trixie), CHANGELOG (2.1.0, 2026-12-22), README
+License section, version 2.1.0 everywhere. **rpmlint:** EL10's 2.8.0 accepts
+`GPL-3.0-only`; EL9's 1.11 warns `invalid-license GPL-3.0-only`, a warning
+only (exit 0, the build goes on), so no filter (same as
+OZO-OneZeroOne-Release). This supersedes step 6's GPL-2.0-only warning.
+**Verified** 2026-12-22 on ozo-lab-alma10: unit 85/85; RPM package test exit
+0 (40 PASS, EL10 and EL9); unsigned EL9 build with `ozo-rpmbuild.py` in
+`almalinux:9`, exit 0; Debian package test 54/54 with and without
+`OZO_DEBBUILD_PY`. Integration suite not rerun (script logic unchanged since
+2.0.0; only comment lines changed). **Next:** Commela's final README pass
+(the "coming" Debian callouts), then commit, merge-release v2.1.0, and the
+human builds and signs the RPMs and DEB.
 
 Version **2.0.1** is a packaging-only fix on top of
 [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0)
@@ -59,6 +84,7 @@ None.
 
 ## Next steps
 
+- **Linny, next cycle (Contesta's gaps, 2026-12-22):** Rdiff: a version-agreement unit test modelled on OZO-MariaDB-Backup `tests/unit/lint.bats:25` (spec, both script headers, CHANGELOG.md, spec %changelog); a licence-agreement unit test (spec `License:` equals each script's SPDX line; `debian/copyright` says `GPL-3` and names common-licenses/GPL-3; LICENSE is version 3). Optional: the RPM lifecycle test checks the installed version.
 1. **Done 2026-12-07:** 2.0.1 released
    ([v2.0.1](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.1), PR #5); the human built the RPMs on
    both RPMBuild VMs and published them; the 2.0.0 RPMs were removed from
@@ -77,7 +103,7 @@ None.
      `%a:%U:%G` so group root is asserted as the descriptions say.
 5. **Comment fix, next cycle (Commela 2026-12-07):** `tests/package/run-package-test.sh`'s header says it exits 1 on failure; a failed build exits with the failing command's status (rpmlint gives 64). Use ozo-mariadb-backup's wording.
 
-6. **Next pass (the human, 2026-12-07; not urgent):** the RPM build warns
+6. **Superseded 2026-12-22 by the GPL-3.0-only switch in 2.1.0 (see top); EL9 now warns `invalid-license GPL-3.0-only`, a warning only.** Was (the human, 2026-12-07): the RPM build warns
    that `GPL-2.0-only` is not a valid licence. The human thinks both
    hosts warn (to check), so it isn't only EL9's older rpmlint; the
    licence list each rpmlint uses is a **Hypothesis**. Get the exact
@@ -87,13 +113,6 @@ None.
 
 ## Done but unverified
 
-- **2026-12-12, repo rename (unverified by bats):** the GitHub repo is now `OZO-Rdiff-Backup`
-  (was `ozo-rdiff-backup`); the spec `URL:` field, script header links and
-  agents-documentation now use the new name. Package, script, command and
-  log-tag names are unchanged. Checked in WSL AlmaLinux-10: `bash -n` and
-  ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
-  bats unit suite was not run (the lab VM was being reinstalled): run it on
-  `ozo-lab-alma10` before the next release.
 - The central `ozo-rpmbuild.py` with signing on the real build hosts (tested with a throwaway key only).
 - An EL9 build host with rpmlint 1.x under a default ACL (only EL10 with
   rpmlint 2.8.0 was tested; the container checks catch the bug either way).
