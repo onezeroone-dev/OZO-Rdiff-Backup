@@ -16,21 +16,40 @@ It's written for system administrators who back up Linux servers from an Enterpr
 ## Installation
 To install this script on your rdiff-backup system, first register the One Zero One repository.
 
-### AlmaLinux 10, Red Hat Enterprise Linux 10, Rocky Linux 10 (RPM)
+### AlmaLinux, Red Hat Enterprise Linux and Rocky Linux 9 or 10 (RPM)
+These steps are also published, with the key's fingerprint, on [the One Zero One repository key page](https://onezeroone.dev/verify-and-install-the-one-zero-one-package-repositories/). Run them as `root`. The same commands work on EL9 and EL10: `$(rpm -E %rhel)` gives the host's EL release (`9` or `10`).
+
+#### Verified installation
+First install `gpg`, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/10/noarch/onezeroone-release-latest.el10.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
+dnf install gnupg2
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/el/RPM-GPG-KEY-ONEZEROONE
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; `rpm --import` imports every key in the file. Compare it with the fingerprint on the key page, too. If it shows anything else, stop and delete the file. If it matches, import the key, install the release package with signature checking turned on, then install the script:
+
+```bash
+rpm --import "$KEY"
+dnf --setopt=localpkg_gpgcheck=1 install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
+rm -f "$KEY"
 dnf repolist
 dnf -y install ozo-rdiff-backup
 ```
 
-### AlmaLinux 9, Red Hat Enterprise Linux 9, Rocky Linux 9 (RPM)
+EL9 and EL10 don't check the signature of a package installed from a URL by default; `--setopt=localpkg_gpgcheck=1` makes `dnf` check the release package against the key you just imported before it runs anything as `root`.
+
+#### Quick installation (trusts HTTPS only)
+If you're willing to trust the HTTPS connection to the repository server alone, install the release package and the script directly:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/9/noarch/onezeroone-release-latest.el9.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
-dnf repolist
+dnf install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
 dnf -y install ozo-rdiff-backup
 ```
+
+Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
 
 ### Debian 13 "trixie" (DEB)
 > **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
@@ -45,7 +64,7 @@ curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/deb/onezeroone-archive-
 gpg --show-keys --with-fingerprint "$KEY"
 ```
 
-The fingerprint must be `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`. If it isn't, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; APT would trust every key in the file. If it shows anything else, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
 
 ```bash
 install -d -m 0755 /etc/apt/keyrings
@@ -221,9 +240,10 @@ Create the key on the rdiff-backup system and fetch the remote system's host key
 3. Let `ozo-rdiff` run the wrapper, and nothing else, as `root` without a password. The `""` at the end means "with no arguments"; without it, `sudo` would allow any arguments. Check the file with `visudo` before putting it in place, because a broken file in `/etc/sudoers.d` can stop `sudo` working for everyone:
 
     ```bash
-    printf '%s\n' 'ozo-rdiff ALL=(root) NOPASSWD: /usr/local/libexec/ozo-rdiff-reader ""' > /tmp/ozo-rdiff.sudoers
-    visudo -cf /tmp/ozo-rdiff.sudoers && install -o root -g root -m 0440 /tmp/ozo-rdiff.sudoers /etc/sudoers.d/ozo-rdiff
-    rm -f /tmp/ozo-rdiff.sudoers
+    SUDOERS=$(mktemp)
+    printf '%s\n' 'ozo-rdiff ALL=(root) NOPASSWD: /usr/local/libexec/ozo-rdiff-reader ""' > "$SUDOERS"
+    visudo -cf "$SUDOERS" && install -o root -g root -m 0440 "$SUDOERS" /etc/sudoers.d/ozo-rdiff
+    rm -f "$SUDOERS"
     ```
 
 4. Install the rdiff-backup system's public key for `ozo-rdiff`, on one line, where `192.0.2.10` is the rdiff-backup system's address. The forced command runs the wrapper whatever the rdiff-backup system asks for. The file belongs to `root` and is readable by everyone (it holds only a public key), so `ozo-rdiff` can read it but not change it; the SSH server accepts a key file and directories owned by `root`:
