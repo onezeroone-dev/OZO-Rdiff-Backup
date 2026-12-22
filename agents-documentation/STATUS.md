@@ -4,7 +4,7 @@ Last handoff: 2026-12-21 (Debian package tests added 2026-12-22; 2.1.0 prepared 
 
 **Contesta's official pre-release run (2026-12-22): Green.** unit 85/85, RPM EL9+EL10 40 PASS, Debian 54/54 with and without OZO_DEBBUILD_PY; CT-M8 killed, CT-M5 to CT-M7 (version) and CT-M9 (licence) survived. `dpkg-parsechangelog` and `rpmspec -P` clean; built packages report 2.1.0 and GPL-3.0-only. Commela (final wording) and Lawra (licence switch, LICENSE hash checked against a gnu.org capture) reviewed the same day: no blockers.
 
-## 2026-12-22: version 2.1.0 prepared, not yet released
+## 2026-12-22: version 2.1.0 prepared; **released 2026-12-22** ([v2.1.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.1.0), PR #6, c5287f1)
 
 Linny prepared 2.1.0 on `development` (uncommitted until the consultant
 commits; no merge or tag yet). Approved by the human: Debian 13 package as the
