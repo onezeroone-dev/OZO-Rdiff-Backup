@@ -1,6 +1,6 @@
 # Status: resume here
 
-Last handoff: 2026-12-21
+Last handoff: 2026-12-21 (Debian package tests added 2026-12-22)
 
 Version **2.0.1** is a packaging-only fix on top of
 [v2.0.0](https://github.com/onezeroone-dev/OZO-Rdiff-Backup/releases/tag/v2.0.0)
@@ -20,6 +20,16 @@ package test now needs `OZO_RPMBUILD_PY` set to the path of
 on a clean `main` level with `origin/main`. **Merge order:** `main` must
 carry `ozo-rpmbuild.json` before the central script can build it; no
 release is needed for that, so it can ride along with the next one.
+
+**2026-12-22, Debian 13 package (Linny):** `debian/` and `ozo-debbuild.json`
+(committed 2026-12-21) now have tests: `tests/unit/ozo-debbuild-json.bats`
+(unit suite 85/85 on ozo-lab-alma10) and the opt-in Debian package test
+`bash tests/package/deb-package-test.sh` (54/54 in a `debian:13` container, with and without
+`OZO_DEBBUILD_PY`). README has a Debian 13 install section (marked "coming":
+the APT repository at `https://repositories.onezeroone.dev/deb` isn't live
+yet) and the new test commands; CHANGELOG has an Unreleased line. Details:
+KNOWLEDGE.md, "Building the DEB". **Merge order:** `main` needs `debian/`
+and `ozo-debbuild.json` before `ozo-debbuild.py` can build a signed package.
 
 - **The bug:** the human's first real build of 2.0.0 on the AlmaLinux 10
   RPMBuild VM stopped at rpmlint:

@@ -74,8 +74,33 @@ Line numbers refer to `ozo-rdiff-backup.sh` version 1.0.1 as read on 2026-12-04.
   `python3 <OZO-RPMBuild>/ozo-rpmbuild.py --clone-dir . --topdir <scratch>
   --no-sign`. The tarball is built from the working tree, so a test build
   includes uncommitted edits. Signing on the real build hosts: not run.
+- **Building the DEB (since 2026-12-22):** `debian/` (native `3.0 (native)`,
+  arch `all`, version = the spec's `Version:`, distribution `trixie`) plus
+  `ozo-debbuild.json` (only key `files`: what is copied beside `debian/`).
+  Built by the central `ozo-debbuild.py` in the private OZO-DEBBuild
+  repository: signed on the DEBBuild host with `--clone-dir DIR --suite
+  trixie|trixie-test`; unsigned test build, as a non-root user on Debian 13,
+  `python3 <OZO-DEBBuild>/ozo-debbuild.py --clone-dir . --topdir <scratch>
+  --no-sign`. `tests/unit/ozo-debbuild-json.bats` (5 tests, needs python3)
+  checks the JSON (tracked regular files, none under `debian/`), that the
+  changelog's top entry has the spec's name and version and distribution
+  `trixie`, `3.0 (native)`, and `debian/rules` 100755 in git (the file's
+  mode in a copy with no `.git`); each test **Verified** to fail on a
+  mutation, 2026-12-22. Package test, on a podman host such as
+  ozo-lab-alma10: `[OZO_DEBBUILD_PY=<OZO-DEBBuild>/ozo-debbuild.py] bash
+  tests/package/deb-package-test.sh`. It builds in a throwaway `debian:13` container as `ozotest-rb-deb`,
+  requires `lintian --fail-on error,warning` to pass with no E or W tags,
+  installs with `--no-install-recommends`, checks modes, owners and
+  conffiles, then remove, reinstall and purge. Also: nothing shipped under `/srv`; `/srv/ozo-rdiff` made 0700 by the postinst, an existing one left as it is, kept on remove, removed on purge only when empty; the script exits 1 with no backup device. Without `OZO_DEBBUILD_PY` it
+  stages the JSON's files and `debian/` and runs `dpkg-buildpackage` itself,
+  and says so; a set but missing path fails. The container needs
+  `build-essential` (dpkg-checkbuilddeps requires it). **Verified** 2026-12-22
+  on ozo-lab-alma10 (podman, `debian:13`): 54/54 with ozo-debbuild.py (the
+  in-progress, then uncommitted copy in OZO-DEBBuild) and 54/54 without it.
+  The APT repository isn't live yet. Debian packaging pitfalls:
+  [linux-pitfalls.md, "Debian packages"](../../claude/knowledge/linux-pitfalls.md).
 - Target platform: AlmaLinux, RHEL and Rocky Linux 9 and 10 from the One Zero
-  One repository; Debian packaging "PENDING". `rdiff-backup` itself comes from
+  One repository; Debian 13 package since 2026-12-22 (see "Building the DEB"; repository not live yet). `rdiff-backup` itself comes from
   the distribution (EPEL on EL). **Verified**: README.
 - Build: see "Building the RPM" above. Until 2026-12-21 this repo had its own
   `ozo-rpmbuild.sh` (2.0.0: files found next to itself, EL release and dist
